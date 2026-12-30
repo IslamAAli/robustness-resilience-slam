@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Cover: a SLAM trajectory drifting outside its nominal operating envelope">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1f3d"/><stop offset="1" stop-color="#061426"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#16345c" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#grid)"/>
+  <rect x="90" y="250" width="430" height="330" rx="18" fill="#0e2c52" fill-opacity="0.55" stroke="#2ec4d4" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="110" y="238" font-family="monospace" font-size="24" letter-spacing="3" fill="#2ec4d4">NOMINAL CONDITIONS</text>
+  <path d="M130 520 C 250 470, 330 500, 430 420 S 610 300, 680 190" fill="none" stroke="#e8eff4" stroke-width="5" stroke-linecap="round"/>
+  <path d="M430 420 S 610 300, 680 190" fill="none" stroke="#f08a80" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
+  <g fill="#2ec4d4">
+    <circle cx="130" cy="520" r="13"/><circle cx="250" cy="478" r="13"/><circle cx="350" cy="478" r="13"/><circle cx="430" cy="420" r="13"/>
+  </g>
+  <circle cx="545" cy="330" r="13" fill="#f0a24a"/>
+  <circle cx="680" cy="190" r="16" fill="#e45756"/>
+  <text x="560" y="150" font-family="sans-serif" font-size="27" font-weight="700" fill="#f08a80">silent drift</text>
+  <circle cx="545" cy="330" r="42" fill="none" stroke="#f0a24a" stroke-width="3"/>
+  <text x="470" y="420" font-family="sans-serif" font-size="24" fill="#f0a24a">detector</text>
+  <text x="80" y="110" font-family="monospace" font-size="25" letter-spacing="4" fill="#2ec4d4">A PHD THESIS IN SIX EPISODES</text>
+  <text x="80" y="680" font-family="sans-serif" font-size="52" font-weight="700" fill="#ffffff">Accuracy Is Not</text>
+  <text x="80" y="740" font-family="sans-serif" font-size="52" font-weight="700" fill="#ffffff">Robustness</text>
+</svg>

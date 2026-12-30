@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="assets/cover.svg" />
+<title>Towards Robustness/Resilience-Aware SLAM: podcast and interactive demos by Islam A. Ali</title>
+<meta name="description" content="A six-episode podcast and interactive demo series on Islam A. Ali's PhD thesis: why accuracy is not robustness, and how to characterize conditions, evaluate objectively, predict error, and detect faults in SLAM." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Towards Robustness/Resilience-Aware SLAM" />
+<meta property="og:description" content="Listen and play: six short episodes with manipulable demos, from accuracy versus robustness to a watchdog for silent drift." />
+<meta property="og:image" content="assets/cover.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f3f5f7; --surface:#ffffff; --surface2:#eaf0f3; --ink:#101a22; --muted:#4c5d6a; --faint:#74848f;
+    --line:#d5dee4; --accent:#0b7d8c; --accent-strong:#075e6a; --accent-soft:#e0f2f4;
+    --amber:#b45309; --amber-soft:#fdf0e0; --red:#b3261e; --green:#177245;
+    --canvas-bg:#fbfcfd; --grid:#dde6ec;
+    --shadow:0 1px 2px rgba(16,26,34,.06),0 10px 30px -18px rgba(16,26,34,.35);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1218; --surface:#131c24; --surface2:#18242f; --ink:#e8eff4; --muted:#a7b8c4; --faint:#7e93a3;
+      --line:#26353f; --accent:#2ec4d4; --accent-strong:#5fd6e2; --accent-soft:#12333a;
+      --amber:#f0a24a; --amber-soft:#33240f; --red:#f08a80; --green:#5cc98d;
+      --canvas-bg:#0f171f; --grid:#22313c;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -18px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),0px)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  a{color:var(--accent-strong);text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  h1,h2,h3{font-family:"Spectral",Georgia,serif;line-height:1.15;margin:0}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .hero{padding:28px 0 2px;text-align:center}
+  .hero-inner{max-width:780px;margin:0 auto}
+  .hero-art{margin:0 auto 14px;width:132px}
+  .hero-art img{width:100%;height:auto;display:block;border-radius:22px;box-shadow:var(--shadow)}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-strong);margin:0 0 12px}
+  h1{font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.01em}
+  .byline{margin:12px 0 0;font-size:18px;color:var(--muted)}
+  .byline strong{color:var(--ink)}
+  .lede{margin:14px auto 0;font-size:17.5px;color:var(--muted);max-width:38em}
+  .lede strong{color:var(--ink);font-weight:600}
+  .host-line{margin:13px 0 0;font-size:13.5px;color:var(--faint)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;
+    border-radius:999px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;
+    font:600 15.5px "IBM Plex Sans",sans-serif;text-decoration:none;cursor:pointer}
+  @media (prefers-color-scheme: dark){ .btn{color:#06222a} }
+  .btn:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+  .btn.ghost{background:transparent;color:var(--accent-strong)}
+  .btn.ghost:hover{background:var(--accent-soft)}
+  .subscribe{margin-top:16px}
+  .subscribe .sub-label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+  .subscribe .rss{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--muted);word-break:break-all;user-select:all;-webkit-user-select:all;margin:10px auto 0;max-width:44em}
+  .subscribe .sub-note{font-size:13.5px;color:var(--faint);margin:8px auto 0;max-width:44em}
+  .chapter-bar{position:sticky;top:8px;z-index:60;margin:22px 0 0;display:flex;align-items:center;gap:8px;
+    padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+  .chapter-bar .bar-btn{flex:none;min-height:40px;padding:7px 15px;border-radius:999px;border:1.5px solid var(--line);
+    background:transparent;color:var(--ink);font:600 14.5px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+  .chapter-bar .bar-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+  .chapter-bar .bar-btn[disabled]{opacity:.4;cursor:default}
+  .chapter-bar .bar-label{flex:1;min-width:0;text-align:center;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chapter-bar .bar-label .bar-of{color:var(--faint);font-weight:500}
+  #episode-detail{scroll-margin-top:76px}
+  [hidden]{display:none !important}
+  .detail-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+  .detail-nav .spacer{flex:1}
+  .detail-nav button[disabled]{opacity:.45;cursor:default}
+  section.episodes{padding:40px 0 6px;scroll-margin-top:76px}
+  section.episodes h2{font-size:clamp(26px,4vw,34px);font-weight:700}
+  .episodes .sub{color:var(--muted);margin:10px 0 18px;max-width:44em}
+  .ep-list{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+  .ep-list li + li{border-top:1px solid var(--line)}
+  .ep-row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:13px 18px;background:transparent;border:none;cursor:pointer;color:var(--ink);font:inherit}
+  .ep-row:hover{background:var(--surface2)}
+  .ep-row .e-num{flex:none;min-width:34px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;color:var(--faint)}
+  .ep-row .e-title{flex:1;min-width:0;font-weight:600;font-size:16.5px;line-height:1.35}
+  .ep-row .e-dur{flex:none;font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--muted)}
+  .ep-row .e-tag{display:none;flex:none;padding:2px 9px;border-radius:999px;background:var(--accent);color:#fff;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+  @media (prefers-color-scheme: dark){ .ep-row .e-tag{color:#06222a} }
+  .ep-row.selected{background:var(--accent-soft)}
+  .ep-row.selected .e-num{color:var(--accent-strong)}
+  .ep-row.selected .e-tag{display:inline-block}
+  section.episode{padding:30px 0 6px;scroll-margin-top:76px}
+  .ch-head{display:flex;gap:22px;align-items:flex-start}
+  .ch-num{font-family:"Spectral",serif;font-size:64px;font-weight:700;line-height:.9;color:var(--accent);flex:none;min-width:74px}
+  .ch-num small{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--faint);margin-bottom:6px}
+  .ch-head h2{font-size:clamp(27px,4vw,36px);font-weight:700}
+  .ep-title{margin:8px 0 0;font-size:17.5px;color:var(--muted)}
+  .player{margin:22px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .player .p-meta{flex:1 1 220px;min-width:0}
+  .player .p-meta .t{font-weight:600;font-size:16px}
+  .player .p-meta .d{font-size:14px;color:var(--muted)}
+  .player audio{flex:2 1 300px;min-width:0;height:44px}
+  .cols{display:flex;flex-direction:column;gap:30px;margin-top:26px}
+  .cols .demo{order:-1;width:100%;max-width:800px;margin:0 auto}
+  .cols .keyideas{width:100%;max-width:780px;margin:0 auto}
+  .keyideas h3,.demo h3{font-size:20px;font-weight:600;margin-bottom:10px}
+  .keyideas p{margin:0 0 14px;color:var(--muted)}
+  .keyideas p strong{color:var(--ink)}
+  .keyideas ul{margin:0;padding:0;list-style:none}
+  .keyideas li{position:relative;padding:0 0 12px 26px;color:var(--muted)}
+  .keyideas li::before{content:"";position:absolute;left:2px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  .keyideas li strong{color:var(--ink)}
+  .formula{font-family:"IBM Plex Mono",monospace;font-size:14.5px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 16px;overflow-wrap:anywhere}
+  .demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .demo .how{margin:0 0 14px;font-size:15px;color:var(--muted)}
+  .demo canvas{width:100%;height:auto;display:block;background:var(--canvas-bg);border:1px solid var(--line);border-radius:10px}
+  .demo label.slider-label{display:block;margin:16px 0 4px;font-weight:600;font-size:15px}
+  .demo input[type=range]{width:100%;height:40px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .readouts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:8px;font-size:15px;color:var(--muted)}
+  .readouts b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .readouts .warn{color:var(--amber);font-weight:600}
+  .readouts .good{color:var(--green);font-weight:600}
+  .readouts .bad{color:var(--red);font-weight:600}
+  .verdict{margin:14px 0 0;padding:12px 16px;border-radius:10px;background:var(--accent-soft);font-size:15.5px}
+  .verdict.warn{background:var(--amber-soft)}
+  .demo .note{margin:14px 0 0;font-size:14px;color:var(--faint)}
+  .demo .note strong{color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:22px;height:4px;border-radius:2px;display:inline-block}
+  .demo-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+  .small-btn{min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);font:600 14.5px "IBM Plex Sans",sans-serif;cursor:pointer}
+  .small-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+  .small-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .small-btn[aria-pressed="true"]{color:#06222a} }
+  .bar-row{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;margin:10px 0;font-size:14.5px}
+  .bar-track{height:22px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);transition:width .25s ease}
+  .bar-fill.alt{background:#e45756}
+  .bar-fill.unknown{background:repeating-linear-gradient(45deg,var(--surface2),var(--surface2) 6px,var(--line) 6px,var(--line) 12px)}
+  .bar-val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0 4px}
+  .pipe .step{flex:1 1 130px;padding:14px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--canvas-bg);
+    color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;text-align:center}
+  .pipe .step small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:4px}
+  .pipe .step[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .pipe .arrow{align-self:center;color:var(--faint);font-weight:700}
+  section.about{padding:44px 0 10px;scroll-margin-top:16px}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:20px}
+  .about-grid p{color:var(--muted);margin:0 0 14px}
+  .about-grid p strong{color:var(--ink)}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:14.5px;color:var(--faint)}
+  footer p{margin:0 0 10px;max-width:62em}
+  .divider{border:none;border-top:1px solid var(--line);margin:40px 0 0}
+  @media (max-width:820px){
+    .about-grid{grid-template-columns:1fr}
+    .ch-num{font-size:48px;min-width:56px}
+  }
+  @media (max-width:600px){
+    .hero{padding:18px 0 0}
+    .hero-art{width:92px;margin-bottom:11px}
+    .chapter-bar{margin-top:16px}
+    .chapter-bar .bar-btn{padding:7px 10px;font-size:13.5px}
+    .bar-row{grid-template-columns:84px 1fr 80px}
+    .pipe .arrow{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-art"><img src="assets/cover.svg" alt="Cover art: a trajectory drifting outside a nominal operating envelope, watched by a detector" /></div>
+      <p class="kicker">A PhD thesis, in six episodes</p>
+      <h1>Towards Robustness/Resilience-Aware SLAM</h1>
+      <p class="byline">Podcast and interactive demos by <strong>Islam A. Ali</strong></p>
+      <p class="lede"><strong>Accuracy is not robustness.</strong> A SLAM result only means something relative to the operating conditions it was measured under. This series walks the thesis that builds the missing ecosystem: characterize the conditions, evaluate objectively against them, predict the error, and detect faults online.</p>
+      <p class="host-line">Hosted by Za3bola and Alex, two AI voices. Za3bola is Egyptian slang, roughly "the playful troublemaker". The research, numbers, and opinions are Islam's; the hosts are disclosed AI, not people.</p>
+      <div class="btn-row">
+        <a class="btn" href="#ep1">Start with Episode 1</a>
+        <a class="btn ghost" href="https://doi.org/10.7939/r3-gpga-qx45">Read the thesis (DOI)</a>
+      </div>
+      <div class="subscribe">
+        <p class="sub-label">Subscribe in your podcast app</p>
+        <div class="btn-row" style="margin-top:0">
+          <a class="btn ghost" href="podcast://muse.ai/podcasts/feed/1308274695708315/4eb8d363-e086-446f-b98f-2466239c6413">Apple Podcasts</a>
+          <a class="btn ghost" href="overcast://x-callback-url/add?url=https%3A%2F%2Fmuse.ai%2Fpodcasts%2Ffeed%2F1308274695708315%2F4eb8d363-e086-446f-b98f-2466239c6413">Overcast</a>
+          <a class="btn ghost" href="pktc://subscribe/muse.ai/podcasts/feed/1308274695708315/4eb8d363-e086-446f-b98f-2466239c6413">Pocket Casts</a>
+        </div>
+        <p class="rss">https://muse.ai/podcasts/feed/1308274695708315/4eb8d363-e086-446f-b98f-2466239c6413</p>
+        <p class="sub-note">Apple Podcasts: copy the RSS link, then Library &gt; ... &gt; Add a Show by URL and paste.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="chapter-bar" aria-label="Episode navigation">
+    <button class="bar-btn" id="bar-prev" type="button">&larr; Prev</button>
+    <div class="bar-label" id="bar-label">Episode 1 <span class="bar-of">of 6</span></div>
+    <button class="bar-btn" id="bar-all" type="button">All episodes</button>
+    <button class="bar-btn" id="bar-next" type="button">Next &rarr;</button>
+  </nav>
+
+  <main id="episode-detail"></main>
+
+  <section class="episodes" id="all-episodes">
+    <h2>All episodes</h2>
+    <p class="sub">Six episodes, one argument. Each pairs a short listen with a demo you can push on. Measured thesis numbers are labelled as measured; anything interpolated or simulated says so on the demo itself.</p>
+    <ul class="ep-list" id="ep-list"></ul>
+  </section>
+
+  <hr class="divider" />
+  <section class="about" id="about">
+    <h2 style="font-size:clamp(26px,4vw,34px)">About this series</h2>
+    <div class="about-grid">
+      <div>
+        <p><strong>The thesis.</strong> <em>Towards a Robustness/Resilience-Aware SLAM</em>, Islam A. Ali, PhD, University of Alberta, 2024. Four requirements fall out of the definitions: characterize perturbations and their correlation to performance, evaluate objectively against deployment conditions, predict performance in characterized but unevaluated settings, and detect faults so recovery can start. Episodes 2 to 5 take one requirement each; Episodes 1 and 6 frame them.</p>
+        <p><strong>The hosts.</strong> Za3bola and Alex are AI hosts presenting the ideas in Islam A. Ali's thesis, one part of the work per episode. Where a demo interpolates, simulates, or derives a number, it is labelled illustrative, simulated, or derived, with the formula shown.</p>
+      </div>
+      <div>
+        <p><strong>How to read the notes.</strong> Each episode presents the scope and boundaries of that part of the work, the way the thesis states them. The prediction model collapses out of distribution and Episode 4 says so. The fault detector detects; it does not recover. Characterization is visual-inertial only, with hand-crafted metrics, on three datasets.</p>
+        <p><strong>Sources.</strong> Thesis: <a href="https://doi.org/10.7939/r3-gpga-qx45">doi.org/10.7939/r3-gpga-qx45</a>. Papers and code are linked in each episode's notes. Transcripts live in the <span class="mono">transcripts/</span> folder of this repo.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Towards Robustness/Resilience-Aware SLAM, a six-episode podcast and demo series by Islam A. Ali. AI hosts Za3bola and Alex are disclosed above and in every episode.</p>
+    <p>Numbers on this page come from the thesis and its papers, linked per episode. Illustrative curves, simulations, and derived values are labelled where they appear.</p>
+  </footer>
+</div>
+<script>
+"use strict";
+const $=(s,r)=> (r||document).querySelector(s);
+const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
+function cssVar(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
+function setupCanvas(cv,w,h){
+  const dpr=window.devicePixelRatio||1;
+  cv.width=w*dpr; cv.height=h*dpr; cv.style.aspectRatio=w+"/"+h;
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+const DOI="https://doi.org/10.7939/r3-gpga-qx45";
+const EPISODES=[
+{n:1,title:"Accuracy Is Not Robustness",sub:"The definitions the field skipped, and the four requirements that fall out of them.",dur:"12:07",
+ demoTitle:"Demo: which concept applies?",
+ demoHow:"Set whether the perturbations are defined, slide the operating condition across the nominal boundary, and toggle fault detection. The highlighted cell is the only claim the definitions allow.",
+ notes:`
+ <p><strong>The claim.</strong> Accuracy is measurable performance under perturbations. By itself it indicates neither robustness nor resilience when the perturbations are undefined and the performance-to-perturbation relation is unidentified. A leaderboard number with unmeasured conditions is a fact about one run, not a guarantee.</p>
+ <ul>
+ <li><strong>Robustness:</strong> maintaining guaranteed performance under <strong>defined</strong> perturbations, inside nominal operating conditions.</li>
+ <li><strong>Resilience:</strong> detecting faults and converging back to a defined performance level after divergence caused by operating <strong>outside</strong> nominal conditions. Detection alone is not resilience; recovery has to follow.</li>
+ <li><strong>Perturbation:</strong> any external condition pushing the system from equilibrium. In SLAM these are baked into benchmark datasets, so datasets silently define the conditions under which reported performance is guaranteed.</li>
+ </ul>
+ <p><strong>Four requirements</strong> follow from the definitions: (1) characterize perturbations and their correlation to performance, (2) evaluate objectively against deployment conditions, (3) predict performance in characterized but unevaluated settings, (4) detect faults to trigger recovery back inside nominal boundaries. Episodes 2 to 5 build one each.</p>
+ <div class="formula">Logic used in the demo: undefined perturbations =&gt; accuracy only. Defined + inside nominal =&gt; robustness claim possible. Defined + outside + undetected =&gt; silent divergence. Defined + outside + detected =&gt; resilience process engaged, recovery still required.</div>
+ <p><strong>Scope and boundaries.</strong> The definitions are imported by analogy from biology, control, psychology, ecology, and systems engineering; they are a framing the thesis argues for, not a field consensus. The nominal boundary in the demo is a single slider for clarity; real boundaries are multi-dimensional, which is exactly why Episode 2 needs 73 metrics.</p>
+ <p><strong>Read more:</strong> thesis Chapter 1, <a href="${DOI}">doi.org/10.7939/r3-gpga-qx45</a>.</p>`},
+{n:2,title:"Measure the Conditions: 73 Metrics",sub:"Characterizing KITTI, EuRoC, and TUM-VI, and what was hiding inside standard datasets.",dur:"11:36",
+ demoTitle:"Demo: dynamic-range coverage by dataset",
+ demoHow:"Pick a dataset. Bars are its dynamic-range coverage as a percentage of the three-dataset pool, per metric family. Hatched bars mean the value is not stated in the thesis summary used here, so it is not invented. Below, rotation-only motion share for all three datasets.",
+ notes:`
+ <p><strong>The framework.</strong> SLAM-DSChar characterizes visual-inertial datasets at sample, sequence, and dataset level with <strong>73 metrics</strong> in three families: general (size, duration, sampling, timestamp mismatch), inertial (jerk, snap, saturation, rotation-only fraction), and visual (brightness, exposure, contrast, blur, detectable features, disparity, image similarity). Analysis adds entropy, diversity indices, and correlation of each metric with algorithm error.</p>
+ <ul>
+ <li><strong>KITTI</strong> covers only <strong>17.2% general, 0% inertial, 60.9% visual</strong> dynamic range of the combined pool. It has no IMU, so the inertial zero is structural, and it still matters: KITTI cannot test inertial robustness at all.</li>
+ <li><strong>TUM-VI</strong> leads general (<strong>84.2%</strong>) and visual (<strong>83.0%</strong>) coverage. <strong>EuRoC</strong> leads inertial coverage at <strong>81.9%</strong>.</li>
+ <li><strong>Rotation-only motion:</strong> TUM-VI <strong>65.71%</strong> of motion, EuRoC 7.42%, KITTI 0%. Two thirds of TUM-VI barely translates, a fact that changes what a good score there proves.</li>
+ <li><strong>Anomalies in standard datasets:</strong> timestamp mismatch in TUM-VI, localized over- and under-exposure in EuRoC and TUM-VI (about 34% of TUM-VI under-exposed). Characterization metrics also correlate strongly with trajectory error across algorithm and mode combinations, which Episode 4 exploits.</li>
+ </ul>
+ <div class="formula">Coverage (%) = 100 x (dynamic range spanned by this dataset) / (dynamic range spanned by all three datasets combined), averaged over the metrics in the family. Values shown are the measured thesis values; missing family values are shown hatched, not estimated.</div>
+ <p><strong>Scope and boundaries.</strong> Hand-crafted metrics may not sufficiently describe the data; the regression test in Episode 4 is the check. Visual-inertial only, no LiDAR. Only three datasets, 61 sequences combined, were characterized.</p>
+ <p><strong>Read more:</strong> IROS 2022 paper, <a href="https://arxiv.org/abs/2202.11312">arXiv:2202.11312</a>; code, <a href="https://github.com/IslamAAli/SLAM-DSChar">github.com/IslamAAli/SLAM-DSChar</a>; thesis Chapter 3, <a href="${DOI}">DOI</a>.</p>`},
+{n:3,title:"Same Coverage, Far Fewer Sequences",sub:"Dynamic programming picks the smallest subset that preserves 100% coverage, and sequential selection needs many times more.",dur:"11:35",
+ demoTitle:"Demo: coverage versus sequences selected",
+ demoHow:"Pick a metric group, then slide how many sequences you select. Only the two anchor points are measured thesis results: dynamic programming reaches 100% coverage at its subset size, sequential selection at its number. The curve shape between anchors is an illustrative saturating interpolation, labelled as such.",
+ notes:`
+ <p><strong>The problem.</strong> Sequence selection for evaluation was qualitative, and redundancy within and between datasets is huge: 2 TUM-VI sequences match the blur-score coverage of all 61 sequences in the pool. Running everything is expensive and still may not cover your deployment conditions.</p>
+ <p><strong>The method.</strong> Tabulation-based dynamic programming over characterization intervals, with least-sequences and least-cost objectives, plus a multi-objective extension using adaptive state quantization and aggregation. Baselines: sequential-until-covered, greedy, random, brute force.</p>
+ <ul>
+ <li><strong>General:</strong> DP subset <strong>2.6</strong> sequences for 100% coverage, sequential baseline <strong>44.5</strong> of 61. Sequences saved: <strong>94.2%</strong>.</li>
+ <li><strong>Inertial:</strong> DP <strong>1.58</strong> versus sequential <strong>18.54</strong>. Saved: <strong>91.5%</strong>.</li>
+ <li><strong>Visual:</strong> DP <strong>2.78</strong> versus sequential <strong>42.14</strong>. Saved: <strong>93.4%</strong>. Subset sizes are averages over metrics in the group, which is why they are not integers.</li>
+ <li><strong>Conclusions preserved:</strong> cutting TUM-VI from 28 to 24 sequences kept ORB-SLAM3 and VINS-Mono error statistics essentially identical, and DP subsets sit about 46% closer to the full-set error distribution than random same-size subsets.</li>
+ </ul>
+ <div class="formula">Sequences saved (%) = 100 x (sequential - DP) / sequential. General: 100 x (44.5 - 2.6) / 44.5 = 94.2%. Inertial: 100 x (18.54 - 1.58) / 18.54 = 91.5%. Visual: 100 x (42.14 - 2.78) / 42.14 = 93.4%. Demo curve (illustrative only): coverage(n) = 100 x (1 - (1 - n/anchor)^2) for n below the anchor, 100% at and above it.</div>
+ <p><strong>Scope and boundaries.</strong> Quantization granularity, state-replacement collisions, and state aggregation make the DP sub-optimal, and the distance from optimal is unquantified. The method assumes only objective metrics vary; non-objective metric variability and its correlation with performance are ignored.</p>
+ <p><strong>Read more:</strong> <a href="https://arxiv.org/abs/2209.06316">arXiv:2209.06316</a>; the thesis version is Chapter 4, published at IEEE IRC 2023. Thesis: <a href="${DOI}">DOI</a>.</p>`},
+{n:4,title:"Predict the Error Before Ground Truth",sub:"Characterization predicts trajectory error at R-squared 0.974. Early observed error manages 0.68. Out of distribution, prediction collapses, and that is the point.",dur:"11:13",
+ demoTitle:"Demo: how much training data, and what if conditions shift?",
+ demoHow:"Slide the training-data fraction in distribution, then switch to out of distribution and slide the Sinkhorn distance between training and deployment conditions. Anchors are measured or derived as labelled; the line between anchors is illustrative. Out of distribution there is deliberately no R-squared number, because the thesis reports collapse, not a single value.",
+ notes:`
+ <p><strong>The method.</strong> Run ORB-SLAM3, slice trajectories into sub-trajectories, characterize each slice with the Episode 2 framework, pool each metric row with 1-D global pooling (global average pooling won among 12 studied), drop highly correlated features, and regress absolute trajectory error (ATE) with a random forest. Ten testcases across KITTI, EuRoC, TUM-VI and mono, stereo, and inertial modes.</p>
+ <ul>
+ <li><strong>ATE mean accuracy 93.1%</strong> (average error about 7% of actual; under 5% in 7 of 10 testcases). Pose error (APE) accuracy 80.45%.</li>
+ <li><strong>Baseline demolition:</strong> using observed error at 20% of the trajectory to predict final ATE gives mean R-squared <strong>0.68</strong>. The characterization forest on the same data budget: <strong>0.974</strong>. Early error does not predict final error; measured conditions do.</li>
+ <li><strong>Limited data:</strong> training on only <strong>20%</strong> of the data drops ATE R-squared by just <strong>6.51%</strong> on average. That matters where ground truth is scarce.</li>
+ <li><strong>Out of distribution:</strong> cross-testcase prediction degrades hugely. Sinkhorn distances between testcases reach about 30 for far pairs (TUM-VI versus EuRoC or KITTI), versus 0.82 for a near pair (KITTI mono versus stereo). Supervised prediction is in-distribution only.</li>
+ </ul>
+ <div class="formula">Derived anchor: R-squared at 20% training data = 0.974 x (1 - 0.0651) = 0.911 (rounded), applying the measured average 6.51% drop to the 0.974 anchor. Between 20% and 100% the demo interpolates linearly and labels it illustrative; only the anchors and the 0.68 baseline are measured.</div>
+ <p><strong>Scope and boundaries.</strong> Supervised and in-distribution only. ATE is a coarse target. 1-D pooling loses information. The hand-crafted descriptor may be insufficient; deep descriptors and semi-supervised approaches are future work. Treat any deployment prediction as gated by a distribution-distance check, never as a guarantee.</p>
+ <p><strong>Read more:</strong> CRV 2024, Best Paper in Robotics, <a href="https://arxiv.org/abs/2303.00616">arXiv:2303.00616</a>; thesis Chapter 5, <a href="${DOI}">DOI</a>.</p>`},
+{n:5,title:"The Watchdog: Catching Silent Drift",sub:"Error grew to about 70 metres while the built-in detector stayed silent. A decoupled calibrated-IMU supervisor catches what heuristics miss.",dur:"12:01",
+ demoTitle:"Demo: threshold trade-off on a simulated drift (simulation)",
+ demoHow:"This is a labelled simulation, not thesis data. True drift grows quadratically to 70 m at the end, matching the scale of the silent failure in the thesis. The detector indicator is drift plus noise with two early spikes. Slide the alarm threshold and watch false alarms trade against detection delay. All readouts are computed from the simulation formula shown in the notes.",
+ notes:`
+ <p><strong>The failure.</strong> ORB-SLAM3 on KITTI sequence 02, monocular: error grew to about <strong>70 m</strong> and recovery never engaged. Built-in detectors are heuristics for no-output failures. Matched-points and pose-jump checks accept degradation while tracking many points or moving little, and they are highly threshold-sensitive.</p>
+ <p><strong>The method.</strong> A decoupled, algorithm-agnostic supervisor: Sequential DUET deep IMU calibration (gyro network first, then accelerometer), a short-window IMU kinematic stream over roughly the last 20 keyframe poses, alignment to the SLAM stream, and four fault indicators (translational and rotational APE and ATE between the two streams). A fault fires when an indicator crosses an application-set bound. No ground truth, no SLAM model, retrofittable, and it avoids the feedback loop of tightly coupled bias estimation.</p>
+ <ul>
+ <li><strong>Calibration gains (EuRoC relative translation error):</strong> MH01 <strong>0.915 m to 0.192 m</strong>, MH03 0.715 m to 0.218 m, MH05 0.809 m to 0.181 m, V103 1.087 m to 0.443 m. The thesis reports these as 86 to 96% improvements on the MH sequences; absolute values are shown here alongside the percentages. Exceptions exist: V202 and V203 near zero or negative.</li>
+ <li><strong>TUM-VI gains are small or negative</strong> (Room6 minus 16%) because that dataset arrives pre-calibrated by its authors. Calibration headroom was already taken.</li>
+ <li><strong>Translation indicators are the reliable fault signals;</strong> rotational indicators are closer and noisier. Detection accuracy is U-shaped in threshold: too low alarms on everything, too high only catches large faults confidently. The demo makes you feel that trade-off.</li>
+ </ul>
+ <div class="formula">Simulation (illustrative, anchored only at 70 m final drift): drift(t) = 70 x (t/100)^2 metres, t = 0..100. Indicator(t) = drift(t) + 0.8 + 0.6 sin(0.9t) + 3.5 exp(-((t-18)/2.5)^2) + 2.2 exp(-((t-32)/3)^2). Fault boundary: drift above 5 m, first crossed at t = 26.7. False alarms are alarm episodes before that boundary; detection is the first alarm at or after it; delay is detection time minus 26.7.</div>
+ <p><strong>Scope and boundaries.</strong> Threshold sensitivity cuts both ways. Detection only: no correction or recovery is implemented. The calibrator needs IMU training data. The core assumption, that the calibrated IMU stream beats VI-SLAM short-term, may fail as SLAM improves and needs automatic validation. IMU saturation effects are unexamined.</p>
+ <p><strong>Read more:</strong> thesis Chapter 6, <a href="${DOI}">doi.org/10.7939/r3-gpga-qx45</a>.</p>`},
+{n:6,title:"Four Pieces, One Ecosystem",sub:"Characterize, evaluate, predict, detect. Remove any piece and a specific claim becomes unmakeable.",dur:"11:48",
+ demoTitle:"Demo: step the pipeline, then remove a piece",
+ demoHow:"Click through the four stages in order. Each stage states the question it answers and the evidence from its episode. Then toggle removal to see exactly which claim collapses without it.",
+ notes:`
+ <p><strong>The composition.</strong> Characterization (Episode 2) makes conditions measurable: 73 metrics, coverage numbers like KITTI at 17.2% general, anomalies like 65.71% rotation-only motion. Objective evaluation (Episode 3) turns measurement into selection: 100% coverage from about 2 to 3 sequences instead of 19 to 45. Prediction (Episode 4) turns characterization into foresight: ATE at R-squared 0.974 in distribution, honest collapse out of it. Detection (Episode 5) watches the deployed system: a decoupled supervisor for the silent 70 m drift that heuristics missed.</p>
+ <ul>
+ <li><strong>Without characterization,</strong> conditions are unmeasured and every later claim is unanchored.</li>
+ <li><strong>Without objective evaluation,</strong> you run redundant sequences and still cannot say deployment conditions were covered.</li>
+ <li><strong>Without prediction,</strong> suitability for a new setting is a guess until ground truth arrives, if it ever does.</li>
+ <li><strong>Without detection,</strong> leaving nominal conditions is silent, and resilience never gets its trigger.</li>
+ </ul>
+ <div class="formula">The chain, in one line: defined perturbations (characterize) + covered conditions (evaluate) + predicted performance (predict) + fault trigger (detect) = robustness inside nominal conditions, and the start of resilience outside them. Recovery itself remains future work.</div>
+ <p><strong>Scope and boundaries, for the whole thesis.</strong> Visual-inertial only, hand-crafted descriptor, three datasets. Prediction is supervised and in-distribution only. Detection has no recovery attached. The definitions are argued by analogy. The ecosystem is a scaffold with named gaps, not a finished product, and the gaps are listed in the thesis future-work chapter: LiDAR characterization, deep descriptors, semi-supervised prediction, in-pipeline integration, automatic validation of the detector assumption.</p>
+ <p><strong>The open question to end on:</strong> what would you want characterized about your deployment data before trusting your stack there?</p>
+ <p><strong>Read more:</strong> the full thesis, <a href="${DOI}">doi.org/10.7939/r3-gpga-qx45</a>.</p>`}
+];
+
+/* ---------- shared demo helpers ---------- */
+function el(html){const d=document.createElement("div");d.innerHTML=html.trim();return d.firstElementChild;}
+function toggleGroup(label,options,initial,onChange){
+  const wrap=el(`<div><label class="slider-label">${label}</label><div class="demo-actions" style="margin-top:4px"></div></div>`);
+  const row=wrap.querySelector(".demo-actions"); let cur=initial;
+  options.forEach(o=>{
+    const b=el(`<button type="button" class="small-btn" aria-pressed="${o===initial}">${o}</button>`);
+    b.addEventListener("click",()=>{cur=o;$$(".small-btn",row).forEach(x=>x.setAttribute("aria-pressed",x===b));onChange(cur);});
+    row.appendChild(b);
+  });
+  return wrap;
+}
+function slider(label,min,max,step,val,onInput,fmt){
+  const wrap=el(`<div><label class="slider-label">${label}: <span class="mono"></span></label>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"></div>`);
+  const input=wrap.querySelector("input"), out=wrap.querySelector("span");
+  const show=()=>{out.textContent=fmt?fmt(parseFloat(input.value)):input.value;};
+  input.addEventListener("input",()=>{show();onInput(parseFloat(input.value));});
+  show();
+  return {wrap,input};
+}
+function axes(ctx,W,H,pad,xlab,ylab){
+  ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--faint");
+  ctx.font="12px 'IBM Plex Mono',monospace";ctx.lineWidth=1;
+  ctx.strokeRect(pad,12,W-pad-14,H-pad-26);
+  ctx.fillText(xlab,W/2-ctx.measureText(xlab).width/2,H-6);
+  ctx.save();ctx.translate(14,H/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText(ylab,-ctx.measureText(ylab).width/2,0);ctx.restore();
+}
+
+/* ---------- Episode 1: quadrant explorer ---------- */
+function demo1(root){
+  let defined=true,severity=35,detected=false;
+  const cv=el(`<canvas width="760" height="340" aria-label="Two by two quadrant: perturbations defined or undefined, conditions inside or outside nominal"></canvas>`);
+  const verdict=el(`<div class="verdict" role="status"></div>`);
+  const read=el(`<div class="readouts"></div>`);
+  function draw(){
+    const ctx=setupCanvas(cv,760,340),W=760,H=340,pad=54;
+    const inside=severity<=60;
+    const cells=[
+      {x:pad,y:34,w:(W-pad-70)/2,h:118,label:"Defined + inside nominal",sub:"ROBUSTNESS",on:defined&&inside},
+      {x:pad+(W-pad-70)/2+16,y:34,w:(W-pad-70)/2,h:118,label:"Defined + outside nominal",sub:detected?"RESILIENCE PROCESS":"SILENT DIVERGENCE",on:defined&&!inside},
+      {x:pad,y:166,w:(W-pad-70)/2,h:118,label:"Undefined + inside (assumed)",sub:"ACCURACY ONLY",on:!defined&&inside},
+      {x:pad+(W-pad-70)/2+16,y:166,w:(W-pad-70)/2,h:118,label:"Undefined + outside (unknown)",sub:"ACCURACY ONLY",on:!defined&&!inside}
+    ];
+    ctx.clearRect(0,0,W,H);
+    cells.forEach(c=>{
+      ctx.fillStyle=c.on?cssVar("--accent-soft"):cssVar("--canvas-bg");
+      ctx.strokeStyle=c.on?cssVar("--accent"):cssVar("--line");ctx.lineWidth=c.on?2.5:1;
+      ctx.beginPath();ctx.roundRect(c.x,c.y,c.w,c.h,10);ctx.fill();ctx.stroke();
+      ctx.fillStyle=cssVar("--muted");ctx.font="13px 'IBM Plex Sans',sans-serif";
+      ctx.fillText(c.label,c.x+14,c.y+30);
+      ctx.fillStyle=c.on?cssVar("--accent-strong"):cssVar("--faint");
+      ctx.font="700 19px 'IBM Plex Sans',sans-serif";ctx.fillText(c.sub,c.x+14,c.y+62);
+    });
+    // severity marker on a condition axis under the grid
+    const ax=pad,aw=W-pad-70+16,ay=308;
+    ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+aw,ay);ctx.stroke();
+    const bx=ax+aw*0.60;
+    ctx.strokeStyle=cssVar("--amber");ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(bx,ay-14);ctx.lineTo(bx,ay+8);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=cssVar("--amber");ctx.font="12px 'IBM Plex Mono',monospace";
+    ctx.fillText("nominal boundary",bx-52,ay+24);
+    const mx=ax+aw*severity/100;
+    ctx.fillStyle=inside?cssVar("--green"):cssVar("--red");
+    ctx.beginPath();ctx.arc(mx,ay,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=cssVar("--faint");ctx.fillText("condition severity",ax,ay+24);
+    let v,cls="";
+    if(!defined){v="<strong>Accuracy only.</strong> The perturbations are undefined, so neither robustness nor resilience can be claimed, wherever the condition sits. This is the default state of an uncharacterized benchmark score.";cls=" warn";}
+    else if(inside){v="<strong>Robustness zone.</strong> Perturbations are defined and conditions are inside nominal, so guaranteed performance is a claim that can be made and checked.";}
+    else if(!detected){v="<strong>Silent divergence risk.</strong> Conditions are outside nominal and no fault is detected. Performance can degrade with no trigger for recovery. Episode 5 is about exactly this cell.";cls=" warn";}
+    else{v="<strong>Resilience process engaged.</strong> The fault is detected, so recovery can start. Detection alone is not resilience: the system still has to converge back to a defined performance level.";}
+    verdict.className="verdict"+cls;verdict.innerHTML=v;
+    read.innerHTML=`<span>Perturbations: <b>${defined?"defined":"undefined"}</b></span><span>Severity: <b>${severity}</b> / 100</span><span>Zone: <b>${inside?"inside nominal":"outside nominal"}</b></span><span>Fault detected: <b>${detected?"yes":"no"}</b></span>`;
+  }
+  root.append(cv,
+    toggleGroup("Are the perturbations defined?",["Defined","Undefined"],"Defined",v=>{defined=v==="Defined";draw();}),
+    slider("Operating condition severity (nominal boundary at 60)",0,100,1,severity,v=>{severity=v;draw();}).wrap,
+    toggleGroup("Fault detected?",["Not detected","Detected"],"Not detected",v=>{detected=v==="Detected";draw();}),
+    read,verdict,
+    el(`<p class="note"><strong>Verified logic:</strong> the four outcomes are the thesis definitions applied mechanically. Undefined perturbations allow an accuracy statement only. Defined plus inside allows a robustness claim. Defined plus outside needs detection, then recovery, for resilience.</p>`));
+  draw();
+}
+
+/* ---------- Episode 2: coverage bars ---------- */
+const COVERAGE={
+ "KITTI":{general:17.2,inertial:0,visual:60.9,rot:0},
+ "EuRoC":{general:null,inertial:81.9,visual:null,rot:7.42},
+ "TUM-VI":{general:84.2,inertial:null,visual:83.0,rot:65.71}
+};
+function demo2(root){
+  let ds="KITTI";
+  const bars=el(`<div></div>`),read=el(`<div class="readouts"></div>`);
+  function barRow(label,val,alt){
+    if(val===null)return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill unknown" style="width:100%"></div></div><span class="bar-val">not stated</span></div>`;
+    return `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill${alt?" alt":""}" style="width:${val}%"></div></div><span class="bar-val">${val}%</span></div>`;
+  }
+  function draw(){
+    const d=COVERAGE[ds];
+    bars.innerHTML=
+      `<p class="note" style="margin:0 0 4px"><strong>${ds}</strong>: dynamic-range coverage versus the three-dataset pool (measured)</p>`+
+      barRow("General",d.general)+barRow("Inertial",d.inertial)+barRow("Visual",d.visual)+
+      `<p class="note" style="margin:14px 0 4px"><strong>Rotation-only motion share</strong> (measured, all datasets)</p>`+
+      barRow("TUM-VI",65.71,true)+barRow("EuRoC",7.42,true)+barRow("KITTI",0,true);
+    const msgs={
+      "KITTI":"KITTI cannot test inertial robustness at all (0%), and covers under a fifth of general dynamic range. A KITTI score is a narrow guarantee.",
+      "EuRoC":"EuRoC leads inertial coverage at 81.9%. Its general and visual coverage values are not stated in the summary used here, so they are shown hatched rather than guessed.",
+      "TUM-VI":"TUM-VI is the broadest dataset here, and 65.71% of its motion is rotation-only. Broad coverage and a strong motion bias at the same time."
+    };
+    read.innerHTML=`<span>${msgs[ds]}</span>`;
+  }
+  root.append(toggleGroup("Dataset",["KITTI","EuRoC","TUM-VI"],"KITTI",v=>{ds=v;draw();}),bars,read,
+    el(`<p class="note"><strong>73 metrics</strong> across general, inertial, and visual families. Coverage = 100 x dataset dynamic range / combined-pool dynamic range, averaged per family. Every percentage shown is a measured thesis value.</p>`));
+  draw();
+}
+
+/* ---------- Episode 3: coverage curves ---------- */
+const GROUPS={General:{dp:2.6,seq:44.5},Inertial:{dp:1.58,seq:18.54},Visual:{dp:2.78,seq:42.14}};
+const covCurve=(n,anchor)=> n>=anchor?100:100*(1-Math.pow(1-n/anchor,2));
+function demo3(root){
+  let group="General",n=3;
+  const cv=el(`<canvas width="760" height="340" aria-label="Illustrative coverage curves anchored at measured DP and sequential subset sizes"></canvas>`);
+  const read=el(`<div class="readouts"></div>`);
+  function draw(){
+    const g=GROUPS[group],ctx=setupCanvas(cv,760,340),W=760,H=340,pad=54;
+    ctx.clearRect(0,0,W,H);axes(ctx,W,H,pad,"sequences selected (of 61)","coverage %");
+    const X=v=>pad+(W-pad-14)*v/61, Y=v=>12+(H-pad-38)*(1-v/100);
+    ctx.font="12px 'IBM Plex Mono',monospace";ctx.fillStyle=cssVar("--faint");
+    [0,25,50,75,100].forEach(v=>ctx.fillText(v+"%",8,Y(v)+4));
+    const curve=(anchor,color)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+      for(let i=0;i<=61;i+=0.5){const x=X(i),y=Y(covCurve(i,anchor));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      ctx.stroke();
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(anchor),Y(100),5,0,Math.PI*2);ctx.fill();
+      ctx.fillText(anchor+" seq = 100%",Math.min(X(anchor)+8,W-118),Y(100)+16);
+    };
+    curve(g.seq,"#e45756");curve(g.dp,cssVar("--accent"));
+    ctx.strokeStyle=cssVar("--amber");ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(X(n),12);ctx.lineTo(X(n),H-pad-26);ctx.stroke();ctx.setLineDash([]);
+    const saved=100*(g.seq-g.dp)/g.seq;
+    read.innerHTML=`<span>Group: <b>${group}</b></span><span>At <b>${n}</b> sequences, illustrative coverage: DP <b>${covCurve(n,g.dp).toFixed(1)}%</b>, sequential <b>${covCurve(n,g.seq).toFixed(1)}%</b></span>`+
+      `<span>Measured anchors: DP <b>${g.dp}</b> vs sequential <b>${g.seq}</b> of 61</span><span class="good">Sequences saved: <b>${saved.toFixed(1)}%</b></span>`;
+  }
+  root.append(toggleGroup("Metric group",["General","Inertial","Visual"],"General",v=>{group=v;draw();}),cv,
+    el(`<div class="legend"><span><i class="swatch" style="background:var(--accent)"></i>DP subset (illustrative curve, measured anchor)</span><span><i class="swatch" style="background:#e45756"></i>Sequential baseline (illustrative curve, measured anchor)</span></div>`),
+    slider("Sequences selected",1,61,1,n,v=>{n=v;draw();}).wrap,read,
+    el(`<p class="note"><strong>Honesty label:</strong> only the two 100% anchors are measured. The saturating shape between 0 and each anchor is an illustrative interpolation, coverage(n) = 100 x (1 - (1 - n/anchor)^2), not thesis data. Saved % = 100 x (sequential - DP) / sequential.</p>`));
+  draw();
+}
+
+/* ---------- Episode 4: prediction ---------- */
+function demo4(root){
+  let frac=100,ood=false,sink=0.82;
+  const cv=el(`<canvas width="760" height="320" aria-label="R-squared bars: characterization model, early-error baseline, and unknown out of distribution"></canvas>`);
+  const read=el(`<div class="readouts"></div>`),verdict=el(`<div class="verdict" role="status"></div>`);
+  const r2At=f=>0.911+(0.974-0.911)*(f-20)/80; // illustrative linear interpolation between derived 20% anchor and 0.974
+  function draw(){
+    const ctx=setupCanvas(cv,760,320),W=760,H=320,pad=54;
+    ctx.clearRect(0,0,W,H);axes(ctx,W,H,pad,"","R-squared");
+    const Y=v=>12+(H-pad-38)*(1-v);
+    ctx.font="12px 'IBM Plex Mono',monospace";ctx.fillStyle=cssVar("--faint");
+    [0,0.5,1].forEach(v=>ctx.fillText(v.toFixed(1),16,Y(v)+4));
+    const bars=[
+      {x:150,w:130,val:ood?null:r2At(frac),color:cssVar("--accent"),label:ood?"forest, OOD":"forest, "+frac+"% data",txt:ood?"collapse, no single number":r2At(frac).toFixed(3)},
+      {x:360,w:130,val:0.68,color:"#e45756",label:"early-error baseline",txt:"0.680"},
+      {x:570,w:130,val:0.974,color:cssVar("--faint"),label:"forest anchor (100%)",txt:"0.974"}
+    ];
+    bars.forEach(b=>{
+      if(b.val===null){
+        ctx.save();ctx.strokeStyle=cssVar("--amber");ctx.setLineDash([5,4]);
+        ctx.strokeRect(b.x,Y(0.9),b.w,Y(0)-Y(0.9));ctx.restore();
+        ctx.fillStyle=cssVar("--amber");ctx.font="700 20px 'IBM Plex Sans',sans-serif";
+        ctx.fillText("?",b.x+b.w/2-6,Y(0.45));
+      }else{
+        ctx.fillStyle=b.color;ctx.fillRect(b.x,Y(b.val),b.w,Y(0)-Y(b.val));
+      }
+      ctx.fillStyle=cssVar("--ink");ctx.font="600 14px 'IBM Plex Mono',monospace";
+      ctx.fillText(b.txt,b.x+b.w/2-ctx.measureText(b.txt).width/2,Y(b.val===null?0.9:b.val)-8);
+      ctx.fillStyle=cssVar("--muted");ctx.font="13px 'IBM Plex Sans',sans-serif";
+      ctx.fillText(b.label,b.x+b.w/2-ctx.measureText(b.label).width/2,H-34);
+    });
+    if(!ood){
+      verdict.className="verdict";
+      verdict.innerHTML=`<strong>In distribution.</strong> At ${frac}% training data the demo shows R-squared <strong>${r2At(frac).toFixed(3)}</strong>${frac===20?" (derived anchor: 0.974 x (1 - 0.0651) = 0.911)":frac===100?" (measured anchor)":" (illustrative interpolation between the derived 20% anchor and the measured 0.974)"}. ATE mean accuracy at full training: 93.1%.`;
+      read.innerHTML=`<span>Training fraction: <b>${frac}%</b></span><span>Baseline (early error): <b>0.680</b></span><span>Measured drop at 20% data: <b>6.51%</b></span>`;
+    }else{
+      const band=sink<1?"near pair territory (KITTI mono vs stereo measured 0.82)":sink<=10?"clear distribution shift":"far pair territory (measured distances reach about 30, e.g. TUM-VI vs EuRoC or KITTI)";
+      verdict.className="verdict warn";
+      verdict.innerHTML=`<strong>Out of distribution: do not trust the number.</strong> Sinkhorn distance ${sink.toFixed(2)} is ${band}. The thesis reports huge degradation under dataset shift and gives no single OOD R-squared, so this demo invents none. Gate deployment predictions on a distance check like this one. Band boundaries at 1 and 10 are illustrative interpretation; the distances 0.82 and about 30 are measured examples.`;
+      read.innerHTML=`<span>Sinkhorn distance: <b>${sink.toFixed(2)}</b></span><span class="warn">OOD R-squared: <b>not reported as one number</b></span>`;
+    }
+  }
+  const sinkSlider=slider("Sinkhorn distance to training distribution (OOD mode)",0,30,0.01,sink,v=>{sink=v;draw();},v=>v.toFixed(2));
+  root.append(toggleGroup("Deployment conditions",["In distribution","Out of distribution"],"In distribution",v=>{ood=v==="Out of distribution";sinkSlider.wrap.style.display=ood?"":"none";draw();}),
+    cv,slider("Training data fraction",20,100,1,frac,v=>{frac=v;draw();},v=>v+"%").wrap,sinkSlider.wrap,read,verdict,
+    el(`<p class="note"><strong>Anchors:</strong> 0.974 and baseline 0.68 measured; 0.911 at 20% data derived from the measured 6.51% average drop; between anchors, illustrative linear interpolation. OOD collapse is a measured qualitative result with measured Sinkhorn distances.</p>`));
+  sinkSlider.wrap.style.display="none";
+  draw();
+}
+
+/* ---------- Episode 5: watchdog simulation ---------- */
+const driftAt=t=>70*Math.pow(t/100,2);
+const indicatorAt=t=>driftAt(t)+0.8+0.6*Math.sin(0.9*t)+3.5*Math.exp(-Math.pow((t-18)/2.5,2))+2.2*Math.exp(-Math.pow((t-32)/3,2));
+function demo5(root){
+  let thr=10;
+  const cv=el(`<canvas width="760" height="340" aria-label="Simulated drift to 70 metres, detector indicator, and alarm threshold"></canvas>`);
+  const read=el(`<div class="readouts"></div>`),verdict=el(`<div class="verdict" role="status"></div>`);
+  const tBoundary=100*Math.sqrt(5/70);
+  function stats(){
+    let first=null,det=null,fa=0,inside=false;
+    for(let t=0;t<=100;t++){
+      const d=driftAt(t),i=indicatorAt(t);
+      if(first===null&&i>thr)first=t;
+      if(det===null&&i>thr&&d>5)det=t;
+      if(d<=5&&i>thr&&!inside){fa++;inside=true;}
+      if(i<=thr)inside=false;
+    }
+    return {first,det,fa};
+  }
+  function draw(){
+    const ctx=setupCanvas(cv,760,340),W=760,H=340,pad=54;
+    ctx.clearRect(0,0,W,H);axes(ctx,W,H,pad,"time (simulated steps)","metres");
+    const X=t=>pad+(W-pad-14)*t/100, Y=v=>12+(H-pad-38)*(1-v/75);
+    ctx.font="12px 'IBM Plex Mono',monospace";ctx.fillStyle=cssVar("--faint");
+    [0,20,40,60].forEach(v=>ctx.fillText(v+"m",14,Y(v)+4));
+    const line=(f,color,w)=>{ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
+      for(let t=0;t<=100;t++){const x=X(t),y=Y(Math.min(f(t),75));t===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();};
+    line(driftAt,"#e45756",2.5);line(indicatorAt,cssVar("--accent"),2);
+    ctx.strokeStyle=cssVar("--amber");ctx.setLineDash([5,4]);ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(pad,Y(thr));ctx.lineTo(W-14,Y(thr));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=cssVar("--amber");ctx.fillText("threshold "+thr+" m",W-150,Y(thr)-8);
+    const s=stats();
+    if(s.det!==null){
+      ctx.fillStyle=cssVar("--green");ctx.beginPath();ctx.arc(X(s.det),Y(indicatorAt(s.det)),6,0,Math.PI*2);ctx.fill();
+      ctx.fillText("detected t="+s.det,X(s.det)-30,Y(indicatorAt(s.det))-14);
+    }
+    ctx.fillStyle="#e45756";ctx.fillText("true drift to 70 m",X(72),Y(driftAt(72))-12);
+    const delay=s.det===null?null:(s.det-tBoundary);
+    read.innerHTML=`<span>Threshold: <b>${thr} m</b></span><span>First alarm: <b>${s.first===null?"never":"t="+s.first}</b></span>`+
+      `<span>False-alarm episodes before 5 m boundary: <b>${s.fa}</b></span>`+
+      (s.det===null?`<span class="bad">Fault never detected in window</span>`:
+       `<span>Detected: <b>t=${s.det}</b>, drift then <b>${driftAt(s.det).toFixed(1)} m</b>, delay after boundary <b>${delay.toFixed(1)} steps</b></span>`);
+    verdict.className="verdict"+(s.fa>0||s.det===null||driftAt(s.det||100)>25?" warn":"");
+    verdict.innerHTML=s.fa>0
+      ?`<strong>Threshold too low for this noise.</strong> The indicator spikes early, so the alarm fires ${s.fa} time${s.fa>1?"s":""} before true drift crosses the 5 m fault boundary. Operators learn to ignore it.`
+      :s.det!==null&&driftAt(s.det)>25
+      ?`<strong>Threshold too high.</strong> No false alarms, but detection waits until drift is already ${driftAt(s.det).toFixed(1)} m. This is the silent-failure direction: the thesis case reached about 70 m with no alarm at all.`
+      :`<strong>Workable middle.</strong> No false alarms in this simulation, and detection at ${driftAt(s.det).toFixed(1)} m of drift. The thesis result is U-shaped in threshold for the same reason.`;
+  }
+  root.append(cv,
+    el(`<div class="legend"><span><i class="swatch" style="background:#e45756"></i>true drift (simulated)</span><span><i class="swatch" style="background:var(--accent)"></i>detector indicator (simulated)</span><span><i class="swatch" style="background:var(--amber)"></i>alarm threshold</span></div>`),
+    slider("Alarm threshold",1,60,1,thr,v=>{thr=v;draw();},v=>v+" m").wrap,read,verdict,
+    el(`<p class="note"><strong>Simulation, labelled:</strong> drift(t) = 70 x (t/100)^2, indicator adds noise and two early spikes (formula in notes). Only the 70 m scale is anchored in the thesis. Readouts are computed live from the formula; try 2 m, 10 m, and 40 m.</p>`));
+  draw();
+}
+
+/* ---------- Episode 6: pipeline stepper ---------- */
+const STAGES=[
+ {name:"Characterize",q:"What conditions are we actually in?",ev:"73 metrics; KITTI 17.2% general coverage; TUM-VI 65.71% rotation-only.",missing:"Conditions stay unmeasured. Every later claim is unanchored, and benchmark scores keep their silent assumptions."},
+ {name:"Evaluate",q:"Did our evaluation cover deployment conditions?",ev:"100% coverage from 2.6 / 1.58 / 2.78 DP sequences versus 44.5 / 18.54 / 42.14 sequential.",missing:"You run redundant sequences, pay full price, and still cannot say the deployment envelope was covered."},
+ {name:"Predict",q:"What error should we expect here, before ground truth?",ev:"ATE R-squared 0.974 in distribution, 93.1% mean accuracy; collapse out of distribution, gated by Sinkhorn distance.",missing:"Suitability for a new setting is a guess until ground truth arrives, if it ever does."},
+ {name:"Detect",q:"Have we left nominal conditions right now?",ev:"Decoupled calibrated-IMU supervisor; MH01 calibration error 0.915 m to 0.192 m; built for the silent 70 m drift.",missing:"Leaving nominal conditions is silent. Resilience never gets its trigger, and recovery never starts."}
+];
+function demo6(root){
+  let cur=0,removed=false;
+  const pipe=el(`<div class="pipe"></div>`),panel=el(`<div class="verdict" role="status"></div>`),read=el(`<div class="readouts"></div>`);
+  const btns=STAGES.map((s,i)=>{
+    if(i>0)pipe.appendChild(el(`<span class="arrow" aria-hidden="true">&rarr;</span>`));
+    const b=el(`<button type="button" class="step" aria-pressed="${i===0}">${i+1}. ${s.name}<small>Episode ${i+2}</small></button>`);
+    b.addEventListener("click",()=>{cur=i;draw();});
+    pipe.appendChild(b);return b;
+  });
+  function draw(){
+    btns.forEach((b,i)=>b.setAttribute("aria-pressed",i===cur));
+    const s=STAGES[cur];
+    panel.className="verdict"+(removed?" warn":"");
+    panel.innerHTML=removed
+      ?`<strong>Without ${s.name.toLowerCase()}:</strong> ${s.missing}`
+      :`<strong>${s.name} asks:</strong> ${s.q}<br><strong>Evidence:</strong> ${s.ev}`;
+    read.innerHTML=`<span>Stage <b>${cur+1} of 4</b></span><span>${removed?"<span class=\"warn\">piece removed</span>":"pipeline intact"}</span>`;
+  }
+  const nav=el(`<div class="demo-actions"></div>`);
+  const prev=el(`<button type="button" class="small-btn">&larr; Previous stage</button>`);
+  const next=el(`<button type="button" class="small-btn">Next stage &rarr;</button>`);
+  const rem=el(`<button type="button" class="small-btn" aria-pressed="false">Remove this piece</button>`);
+  prev.addEventListener("click",()=>{cur=Math.max(0,cur-1);draw();});
+  next.addEventListener("click",()=>{cur=Math.min(3,cur+1);draw();});
+  rem.addEventListener("click",()=>{removed=!removed;rem.setAttribute("aria-pressed",removed);rem.textContent=removed?"Restore this piece":"Remove this piece";draw();});
+  nav.append(prev,next,rem);
+  root.append(pipe,panel,nav,read,
+    el(`<p class="note"><strong>The chain:</strong> defined perturbations, covered conditions, predicted performance, fault trigger. That is robustness inside nominal conditions plus the start of resilience outside them. Recovery itself is future work, stated plainly.</p>`));
+  draw();
+}
+const DEMOS={1:demo1,2:demo2,3:demo3,4:demo4,5:demo5,6:demo6};
+
+/* ---------- page rendering and routing ---------- */
+let current=1;
+function renderList(){
+  const list=$("#ep-list");list.innerHTML="";
+  EPISODES.forEach(ep=>{
+    const li=document.createElement("li");
+    const b=el(`<button type="button" class="ep-row${ep.n===current?" selected":""}" aria-current="${ep.n===current}">
+      <span class="e-num">${String(ep.n).padStart(2,"0")}</span>
+      <span class="e-title">${ep.title}</span>
+      <span class="e-tag">Now showing</span>
+      <span class="e-dur">${ep.dur}</span></button>`);
+    b.addEventListener("click",()=>go(ep.n,true));
+    li.appendChild(b);list.appendChild(li);
+  });
+}
+function render(){
+  const ep=EPISODES[current-1];
+  $("#bar-label").innerHTML=`Episode ${ep.n} <span class="bar-of">of 6: ${ep.title}</span>`;
+  $("#bar-prev").disabled=current===1;
+  $("#bar-next").disabled=current===6;
+  const main=$("#episode-detail");
+  main.innerHTML=`
+  <section class="episode" id="ep${ep.n}">
+    <div class="ch-head">
+      <div class="ch-num"><small>EPISODE</small>${ep.n}</div>
+      <div><h2>${ep.title}</h2><p class="ep-title">${ep.sub}</p></div>
+    </div>
+    <div class="player">
+      <div class="p-meta"><div class="t">Episode ${ep.n}: ${ep.title}</div>
+      <div class="d">${ep.dur}. Hosts Za3bola and Alex are AI voices.</div></div>
+      <audio controls preload="none" src="assets/ep${ep.n}.mp3" aria-label="Play episode ${ep.n}"></audio>
+    </div>
+    <div class="cols">
+      <div class="keyideas"><h3>Notes and key numbers</h3>${ep.notes}</div>
+      <div class="demo"><h3>${ep.demoTitle}</h3><p class="how">${ep.demoHow}</p><div class="demo-body"></div></div>
+    </div>
+    <div class="detail-nav">
+      <button type="button" class="btn ghost" id="d-prev" ${current===1?"disabled":""}>&larr; Previous episode</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" id="d-next" ${current===6?"disabled":""}>Next episode &rarr;</button>
+    </div>
+  </section>`;
+  DEMOS[ep.n]($(".demo-body",main));
+  const p=$("#d-prev"),nx=$("#d-next");
+  if(p)p.addEventListener("click",()=>go(current-1,true));
+  if(nx)nx.addEventListener("click",()=>go(current+1,true));
+  renderList();
+  document.title=`Episode ${ep.n}: ${ep.title} | Towards Robustness/Resilience-Aware SLAM`;
+}
+function go(n,scroll){
+  current=Math.min(6,Math.max(1,n));
+  if(location.hash!=="#ep"+current)history.pushState(null,"","#ep"+current);
+  render();
+  if(scroll)$("#episode-detail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function fromHash(){
+  const m=location.hash.match(/^#ep([1-6])$/);
+  current=m?parseInt(m[1],10):1;
+  render();
+}
+$("#bar-prev").addEventListener("click",()=>go(current-1,true));
+$("#bar-next").addEventListener("click",()=>go(current+1,true));
+$("#bar-all").addEventListener("click",()=>$("#all-episodes").scrollIntoView({behavior:"smooth"}));
+window.addEventListener("hashchange",fromHash);
+fromHash();
+
+</script>
+</body>
+</html>
