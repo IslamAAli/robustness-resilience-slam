@@ -8,12 +8,12 @@ Hosted by Za3bola and Alex, two disclosed AI voices. Za3bola is Egyptian slang, 
 
 ## Episodes
 
-1. **Accuracy Is Not Robustness**: the definitions, the 2x2 quadrant, and four requirements. Demo: quadrant explorer.
-2. **Measure the Conditions: 73 Metrics**: characterizing KITTI, EuRoC, and TUM-VI. Demo: dynamic-range coverage bars with measured percentages.
-3. **Same Coverage, Far Fewer Sequences**: dynamic-programming subset selection. Demo: coverage curves anchored at the measured DP and sequential subset sizes (curve shape labelled illustrative).
-4. **Predict the Error Before Ground Truth**: ATE prediction at R-squared 0.974 in distribution, honest collapse out of distribution. Demo: training-fraction and Sinkhorn-distance explorer.
-5. **The Watchdog: Catching Silent Drift**: a decoupled calibrated-IMU fault detector. Demo: threshold trade-off on a labelled simulation anchored at the 70 m silent drift.
-6. **Four Pieces, One Ecosystem**: how the pieces compose. Demo: pipeline stepper with remove-a-piece failure modes.
+1. **Accuracy Is Not Robustness**: the definitions, the 2x2 quadrant, and four requirements. Demo (simulation): push operating conditions past the nominal boundary; trajectory divergence, detection, and recovery.
+2. **Measure the Conditions: 73 Metrics**: characterizing KITTI, EuRoC, and TUM-VI. Demo (simulation): sequences in rotation-vs-texture metric space; toggle datasets, move a deployment point in or out of the coverage hull.
+3. **Same Coverage, Far Fewer Sequences**: dynamic-programming subset selection. Demo (simulation): greedy vs sequential subset selection over 61 simulated sequences; coverage saturates in a handful of greedy picks.
+4. **Predict the Error Before Ground Truth**: ATE prediction at R-squared 0.974 in distribution, honest collapse out of distribution. Demo (simulation): predicted-vs-actual ATE scatter for 80 synthetic sequences; drag distribution shift and watch R-squared collapse live.
+5. **The Watchdog: Catching Silent Drift**: a decoupled calibrated-IMU fault detector. Demo (simulation): drifting SLAM trajectory vs calibrated-IMU reference, residual threshold trade-off anchored at the 70 m silent drift.
+6. **Four Pieces, One Ecosystem**: how the pieces compose. Demo (simulation): configure a deployment scenario, read coverage gap and predicted error, remove pipeline pieces and watch failures return.
 
 Deep links: `#ep1` to `#ep6`.
 
@@ -40,7 +40,7 @@ Apple Podcasts: copy the RSS link, then Library > ... > Add a Show by URL and pa
 
 ## Number labels
 
-Measured thesis numbers are labelled measured. Interpolated curves (Episode 3), the derived R-squared anchor at 20% training data (Episode 4: 0.974 x (1 - 0.0651) = 0.911), and the drift simulation (Episode 5) are labelled illustrative, derived, or simulated on the demos themselves, with formulas in the episode notes. Each episode presents the scope and boundaries of that part of the work.
+Measured thesis numbers are labelled measured and appear as anchors. Every demo is a labelled simulation of the mechanism (trajectory divergence, metric-space hulls, subset selection, prediction under shift, watchdog residual, deployment scenario) with its formula in the episode notes; simulated readouts are computed live and are not thesis measurements. Each episode presents the scope and boundaries of that part of the work.
 
 ## Repo layout
 
